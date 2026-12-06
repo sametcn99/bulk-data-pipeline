@@ -216,8 +216,9 @@ test('shows how many customer records were saved before an import failed', async
   await expect(page.getByText('Failed', { exact: true })).toBeVisible();
   await expect(page.getByText('The CSV syntax is invalid.')).toBeVisible();
   await expect(
-    page.getByText('Saved to the database before the import stopped'),
-  ).toHaveText(
-    '1,000 customer records were saved before the import stopped and were preserved.',
-  );
+    page.getByText(
+      '1,000 customer records were saved before the import stopped and were preserved.',
+      { exact: true },
+    ),
+  ).toBeVisible();
 });
