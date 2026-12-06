@@ -1,5 +1,7 @@
 # Bulk Data Pipeline
 
+[![Benchmark status](https://github.com/sametcn99/bulk-data-pipeline/actions/workflows/benchmark.yml/badge.svg?branch=main)](https://github.com/sametcn99/bulk-data-pipeline/actions/workflows/benchmark.yml) · [Latest benchmark results](https://github.com/sametcn99/bulk-data-pipeline/actions/runs/47595124384)
+
 A small playground for experimenting with large CSV imports. It combines a NestJS API, a BullMQ worker, PostgreSQL, and a React interface to accept uploads, process records in batches, and report progress and row-level errors.
 
 ## Run locally
