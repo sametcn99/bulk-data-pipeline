@@ -1,0 +1,43 @@
+body {
+  margin: 0;
+}
+
+.workspace-header {
+  border-bottom: 1px solid var(--gray-a5);
+}
+
+.workspace-emblem {
+  color: var(--accent-11);
+  background: var(--accent-a3);
+  border-radius: var(--radius-3);
+}
+
+.import-text-wrap {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.import-progress [data-state='indeterminate'] {
+  width: 30%;
+  transform: translateX(115%);
+  animation: none;
+}
+
+.import-progress [data-state='indeterminate']::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .import-progress [data-state='indeterminate'] {
+    animation: import-progress-sweep 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes import-progress-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(233.33%);
+  }
+}

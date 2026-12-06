@@ -1,0 +1,30 @@
+name: Worker recovery test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    name: SIGKILL recovery with real lock duration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      COMPOSE_PROJECT_NAME: bulk-data-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run worker recovery test
+        run: |
+          docker compose --env-file .env.example --profile test run --rm --build \
+            -e RECOVERY_REAL_LOCK=1 tests \
+            bun run --bun vitest run --project integration -t SIGKILL
+
+      - name: Clean up test environment
+        if: ${{ always() }}
+        run: docker compose --env-file .env.example --profile test down --volumes

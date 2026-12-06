@@ -1,0 +1,4 @@
+Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date
+INVALID-03,Avery,Sample,07000000001,avery sample@example.test,+12025550102,1990-01-01,2025-01-01
+INVALID-04,Jordan,Sample,97000000005,jordan@example.test,,1991-02-30,2025-01-01
+INVALID-05,Missing Column

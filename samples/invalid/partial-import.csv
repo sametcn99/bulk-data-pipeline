@@ -1,0 +1,4 @@
+Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date
+PARTIAL-01,Alex,Sample,97000000001,alex@example.test,+12025550103,1990-01-01,2025-01-01
+PARTIAL-02,Alex,Repeat,97000000001,again@example.test,+12025550104,1990-01-01,2025-01-01
+PARTIAL-03,Taylor,Sample,97000000007,,+12025550105,1992-01-01,2025-01-01

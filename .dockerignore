@@ -1,0 +1,20 @@
+.git
+
+# Local environment files
+**/.env
+**/.env.*
+**/.envrc
+
+# Dependencies and generated files
+**/node_modules
+**/dist
+**/coverage
+/test-results
+**/.vite
+**/*.tsbuildinfo
+
+# Local uploads and logs
+/uploads
+/.benchmark
+/samples/customers-1000000.csv
+**/*.log
