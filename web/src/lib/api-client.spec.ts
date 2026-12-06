@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('covers the expected behavior', async () => {
+test('returns JSON summaries and counters from the same origin unchanged', async () => {
   const page: ImportHistoryPage = {
     items: [
       {
@@ -46,7 +46,7 @@ test('covers the expected behavior', async () => {
   });
 });
 
-test('covers the expected behavior', async () => {
+test('passes multipart bodies, extra headers, and abort signals to fetch', async () => {
   const form = new FormData();
   form.set(
     'file',
@@ -81,7 +81,7 @@ test('covers the expected behavior', async () => {
   );
 });
 
-test('covers the expected behavior', async () => {
+test('preserves the HTTP status, code, and line from a structured API error', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue(
@@ -160,7 +160,7 @@ test.each([
   });
 });
 
-test('covers the expected behavior', async () => {
+test('uses a safe network error message and preserves the abort reason', async () => {
   vi.stubGlobal(
     'fetch',
     vi

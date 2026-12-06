@@ -37,7 +37,7 @@ function assertReasons(
   });
 }
 
-test('covers the expected behavior', () => {
+test('trims values while preserving text content', () => {
   const source = rowWith(
     Object.fromEntries(
       Object.entries(validFields).map(([field, value]) => [
@@ -55,7 +55,7 @@ test('covers the expected behavior', () => {
   assert.equal(source.fields.customerId, ' \t0007 \n');
 });
 
-test('covers the expected behavior', () => {
+test('reports required-field errors for all eight fields in one pass', () => {
   const emptyFields = Object.fromEntries(
     Object.keys(validFields).map((field) => [field, ' \t\n']),
   );
@@ -71,7 +71,7 @@ test('covers the expected behavior', () => {
   ]);
 });
 
-test('covers the expected behavior', () => {
+test('requires eleven ASCII digits without a leading zero for the National ID', () => {
   for (const nationalId of [
     '01234567890',
     '1234567890',
@@ -82,7 +82,7 @@ test('covers the expected behavior', () => {
   }
 });
 
-test('covers the expected behavior', () => {
+test('validates the local part and domain format of email addresses', () => {
   for (const email of [
     'kod.example.test',
     'kod@local',
@@ -96,7 +96,7 @@ test('covers the expected behavior', () => {
   }
 });
 
-test('covers the expected behavior', () => {
+test('accepts a plus sign and 8 to 15 ASCII digits for phone numbers', () => {
   for (const phone of ['+12345678', '+123456789012345']) {
     const result = validateCustomer(rowWith({ phone }));
     assert.equal(result.kind, 'valid');
@@ -114,7 +114,7 @@ test('covers the expected behavior', () => {
   }
 });
 
-test('covers the expected behavior', () => {
+test('validates date formats, leap years, and calendar days', () => {
   for (const birthDate of [
     '2001-02-29',
     '1900-02-29',
@@ -133,7 +133,7 @@ test('covers the expected behavior', () => {
   );
 });
 
-test('covers the expected behavior', () => {
+test('checks valid dates in order and allows equal dates', () => {
   assertReasons({ birthDate: '2026-01-02' }, ['BIRTH_DATE_AFTER_CREATED_DATE']);
   assertReasons({ createdDate: '1900-02-29' }, ['CREATED_DATE_INVALID_FORMAT']);
   assert.equal(
@@ -142,7 +142,7 @@ test('covers the expected behavior', () => {
   );
 });
 
-test('covers the expected behavior', () => {
+test('rejects null bytes in text fields that PostgreSQL cannot store', () => {
   assertReasons(
     { customerId: '00\0', firstName: '\0Ad', lastName: 'Soy\0ad' },
     [
@@ -153,7 +153,7 @@ test('covers the expected behavior', () => {
   );
 });
 
-test('covers the expected behavior', () => {
+test('rejects control characters and text containing only invisible marks', () => {
   assertReasons(
     {
       customerId: '\u000b0007',
@@ -179,7 +179,7 @@ test('covers the expected behavior', () => {
   });
 });
 
-test('covers the expected behavior', async () => {
+test('preserves parser errors and multiline locations in the shared result', async () => {
   const source = Readable.from([
     'Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date\r\n',
     '001,"First\r\nSecond",Last Name,00000000000,invalid,123,2001-01-01,2000-01-01\r\n',

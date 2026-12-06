@@ -29,7 +29,9 @@ function historyRow(page, fileName) {
     .filter({ has: page.getByRole('link', { name: fileName, exact: true }) });
 }
 
-test('covers the expected behavior', async ({ page }) => {
+test('tracks a mixed CSV import and downloads its error report', async ({
+  page,
+}) => {
   await page.goto('/');
   const fileName = 'customers-10000.csv';
   await page.locator('input[type=file]').setInputFiles(samplePath(fileName));
@@ -137,7 +139,7 @@ test('covers the expected behavior', async ({ page }) => {
   );
 });
 
-test('covers the expected behavior', async ({ page }) => {
+test('shows a successful import and two error states', async ({ page }) => {
   await page.goto('/');
   const filePicker = page.locator('input[type=file]');
 
@@ -179,7 +181,9 @@ test('covers the expected behavior', async ({ page }) => {
   }
 });
 
-test('covers the expected behavior', async ({ page }) => {
+test('shows how many customer records were saved before an import failed', async ({
+  page,
+}) => {
   const header =
     'Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date';
   const records = Array.from(

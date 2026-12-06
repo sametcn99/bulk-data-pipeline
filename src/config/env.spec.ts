@@ -9,7 +9,7 @@ const env = {
   DEMO_ALLOWED_ORIGINS: 'https://demo.example.test, http://127.0.0.1:5174/',
 };
 
-test('covers the expected behavior', () => {
+test('reports missing and invalid settings using variable names only', () => {
   assert.throws(
     () => readApiConfig({}),
     /DEMO_AUTH_USERNAME.*DEMO_AUTH_PASSWORD/,
@@ -35,7 +35,7 @@ test('covers the expected behavior', () => {
   );
 });
 
-test('covers the expected behavior', () => {
+test('retains defaults and local port settings', () => {
   const credentials = {
     DEMO_AUTH_USERNAME: env.DEMO_AUTH_USERNAME,
     DEMO_AUTH_PASSWORD: env.DEMO_AUTH_PASSWORD,

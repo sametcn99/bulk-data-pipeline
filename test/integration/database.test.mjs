@@ -96,7 +96,7 @@ async function assertConstraint(queryRunner, operation, expected) {
   }
 }
 
-test('covers the expected behavior', async () => {
+test('enforces entity identity, status, and counter rules in PostgreSQL', async () => {
   const importId = randomUUID();
   const nationalId = randomInt(10_000_000_000, 98_999_999_999);
   const rollback = new Error('Test verilerini geri al.');
@@ -252,7 +252,7 @@ test('covers the expected behavior', async () => {
   );
 });
 
-test('covers the expected behavior', async () => {
+test('makes the database row and same-UUID file available after a CSV upload', async () => {
   const content =
     'Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date\n' +
     '001,Sample,Customer,12345678901,sample@example.test,+12025550123,2000-01-01,2026-01-01\n';
@@ -306,7 +306,7 @@ function authorizedGet(path) {
     .auth(auth.DEMO_AUTH_USERNAME, auth.DEMO_AUTH_PASSWORD);
 }
 
-test('covers the expected behavior', async () => {
+test('paginates recent uploads deterministically across matching and microsecond timestamps', async () => {
   const imports = dataSource.getRepository(ImportEntity);
   const [firstId, secondId, thirdId, fourthId, newId] = Array.from(
     { length: 5 },
@@ -424,7 +424,7 @@ test('covers the expected behavior', async () => {
   }
 });
 
-test('covers the expected behavior', async () => {
+test('returns 404 for unknown import UUIDs and 400 for unknown cursors', async () => {
   const id = randomUUID();
   const detail = await authorizedGet(`/api/imports/${id}`).expect(404);
   assert.equal(detail.body.errorCode, 'IMPORT_NOT_FOUND');
@@ -437,7 +437,7 @@ test('covers the expected behavior', async () => {
   assert.equal(page.body.errorCode, 'INVALID_IMPORT_CURSOR');
 });
 
-test('covers the expected behavior', async () => {
+test('creates one PostgreSQL queue job after two publish interruptions', async () => {
   const imports = dataSource.getRepository(ImportEntity);
   const id = randomUUID();
   const queueName = `publication-test-${id}`;
@@ -557,12 +557,12 @@ function importProgress(id) {
   return dataSource.getRepository(ImportEntity).findOneByOrFail({ id });
 }
 
-test('covers the expected behavior', async () => {
+test('distinguishes duplicates within and across batches while keeping the first valid customer', async () => {
   const importId = await createProcessingImport();
   const repository = new ImportBatchesRepository(dataSource);
   const nationalId = String(randomInt(10_000_000_000, 98_999_999_999));
   const otherNationalId = String(Number(nationalId) + 1);
-  const invalid = customerRow(2, nationalId, { firstName: 'Ham\0Ad' });
+  const invalid = customerRow(2, nationalId, { firstName: 'Raw\0Name' });
   const winner = customerRow(3, nationalId, {
     firstName: '  First customer  ',
   });
@@ -654,7 +654,7 @@ test('covers the expected behavior', async () => {
   });
 });
 
-test('covers the expected behavior', async () => {
+test('writes one customer for a shared National ID across concurrent transactions', async () => {
   const first = await createProcessingImport();
   const second = await createProcessingImport();
   const repository = new ImportBatchesRepository(dataSource);
@@ -736,7 +736,7 @@ test('covers the expected behavior', async () => {
   ]);
 });
 
-test('covers the expected behavior', async () => {
+test('prevents stale attempts from writing and rolls back all writes when counter updates fail', async () => {
   const importId = await createProcessingImport({
     activeAttempt: 2,
   });
@@ -799,7 +799,7 @@ test('covers the expected behavior', async () => {
   });
 });
 
-describe('covers the expected behavior', () => {
+describe('BullMQ CSV consumer', () => {
   const header =
     'Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date\n';
   const uploaded = new Set();
@@ -871,7 +871,7 @@ describe('covers the expected behavior', () => {
     return entry;
   }
 
-  test('covers the expected behavior', async () => {
+  test('processes concurrent CSV imports and writes multiple batches', async () => {
     const seed = randomInt(10_000_000_000, 98_999_990_000);
     const shared = csvLine(seed);
     const many = Array.from({ length: 1_000 }, (_, index) =>
@@ -1006,7 +1006,7 @@ describe('covers the expected behavior', () => {
     },
   );
 
-  test('covers the expected behavior', async () => {
+  test('preserves batches committed before a file error', async () => {
     const seed = randomInt(10_000_000_000, 98_999_990_000);
     const firstBatch = Array.from({ length: 1_000 }, (_, index) =>
       csvLine(seed + index),
@@ -1029,7 +1029,7 @@ describe('covers the expected behavior', () => {
     ).toBe(1_000);
   });
 
-  test('covers the expected behavior', async () => {
+  test('paginates multiline CSV errors completely in record order with safe fields', async () => {
     const nationalId = randomInt(10_000_000_000, 99_999_999_999);
     const validRow = csvLine(nationalId);
     const multiLine = csvLine(nationalId, '')
@@ -1050,7 +1050,7 @@ describe('covers the expected behavior', () => {
         lineNumber: 3,
         category: 'invalid',
         reasons: [
-          { code: 'EMAIL_REQUIRED', message: 'E-posta address zorunludur.' },
+          { code: 'EMAIL_REQUIRED', message: 'Email is required.' },
           { code: 'PHONE_REQUIRED', message: 'Phone number is required.' },
         ],
       },
@@ -1114,7 +1114,7 @@ describe('covers the expected behavior', () => {
     expect(defaultLast.nextCursor).toBeNull();
   });
 
-  test('covers the expected behavior', async () => {
+  test('streams paginated CSV errors in order with English reasons', async () => {
     const nationalId = randomInt(10_000_000_000, 99_999_999_999);
     const valid = csvLine(nationalId);
     const invalid = csvLine(nationalId, '')
@@ -1169,7 +1169,9 @@ describe('covers the expected behavior', () => {
       ]),
     );
     expect(text).toContain('"EMAIL_REQUIRED, PHONE_INVALID_FORMAT"');
-    expect(text).toContain('8–15 rakam');
+    expect(text).toContain(
+      'Phone number must contain 8–15 digits after the + sign.',
+    );
     expect(text).toMatch(/\r\n$/);
     expect(text).not.toContain('Hidden name');
     expect(text).not.toContain('raw,record');
@@ -1183,7 +1185,7 @@ describe('covers the expected behavior', () => {
     expect(parse(empty.text)).toEqual([columns]);
   });
 
-  test('covers the expected behavior', async () => {
+  test('allows saved errors from a failed import to be downloaded as CSV', async () => {
     const id = await upload(header + 'missing,column\n');
     expect((await completedJob(await enqueue(id))).status).toBe('failed');
     const { text } = await authorizedGet(
@@ -1200,7 +1202,7 @@ describe('covers the expected behavior', () => {
     ]);
   });
 
-  test('covers the expected behavior', async () => {
+  test('keeps the Scalar example aligned with its summary, paginated errors, and CSV', async () => {
     const { paths } = createOpenApiDocument(app);
     const description = paths['/api/imports'].post.requestBody.description;
     const content = description.match(/```csv\n([\s\S]+)\n```/)[1];
@@ -1238,7 +1240,7 @@ describe('covers the expected behavior', () => {
     );
   });
 
-  test('covers the expected behavior', async () => {
+  test('retries transient errors after a delay and reports queue failure at the limit', async () => {
     const seed = randomInt(10_000_000_000, 98_999_990_000);
     const firstBatch = Array.from({ length: 1_000 }, (_, index) =>
       csvLine(seed + index),
@@ -1300,7 +1302,7 @@ describe('covers the expected behavior', () => {
     }
   }, 14_000);
 
-  test('covers the expected behavior', async () => {
+  test('prevents a stale attempt from writing EOF after a new attempt takes over', async () => {
     const id = await upload(header);
     const service = worker.get(ImportProcessorService);
     const storage = worker.get(ImportStorageService);

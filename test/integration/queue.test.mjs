@@ -17,7 +17,7 @@ import { BullMqMigrations } from '../../dist/queue/bullmq-migrations.js';
 import { IMPORT_CONCURRENCY } from '../../dist/imports/import-limits.js';
 import { ImportQueueModule } from '../../dist/queue/import-queue.module.js';
 
-test('covers the expected behavior', async () => {
+test('the NestJS processor completes a job added to the PostgreSQL queue', async () => {
   const migration = await Test.createTestingModule({
     providers: [BullMqMigrations],
   }).compile();
@@ -63,7 +63,7 @@ test('covers the expected behavior', async () => {
   }
 });
 
-test('covers the expected behavior', async () => {
+test('two workers share the queue limit of two jobs', async () => {
   const name = `queue-test-${randomUUID()}`;
   const options = { connection: {} };
   const queue = new Queue(name, options, createPostgresBackend);

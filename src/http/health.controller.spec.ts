@@ -12,7 +12,7 @@ beforeEach(async () => {
 
 afterEach(() => moduleRef?.close());
 
-test('covers the expected behavior', () => {
+test('returns the service health status', () => {
   const controller = moduleRef.get(HealthController);
   expect(controller.getHealth()).toEqual({ status: 'ok' });
 });

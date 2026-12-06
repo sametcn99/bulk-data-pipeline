@@ -32,7 +32,7 @@ function csvError(code: CsvReadError['code'], lineNumber: number) {
   return { name: 'CsvReadError', code, lineNumber };
 }
 
-test('covers the expected behavior', async () => {
+test('uses header order and reads fields after a split UTF-8 BOM', async () => {
   const bytes = Buffer.from(
     '\ufeff"First Name",Customer ID,Last Name,National ID,Email,Phone,Birth Date,Created Date\n' +
       'Avery,007,Customer,12345678901,e@example.test,+12025550123,2000-01-01,2026-01-01',
@@ -58,7 +58,7 @@ test('covers the expected behavior', async () => {
   ]);
 });
 
-test('covers the expected behavior', async () => {
+test('rejects missing, repeated, and unknown headers', async () => {
   for (const invalid of [
     '',
     header.replace(',Phone', ''),
@@ -73,7 +73,7 @@ test('covers the expected behavior', async () => {
   }
 });
 
-test('covers the expected behavior', async () => {
+test('closes the source without reading malformed bytes after the header', async () => {
   let readCount = 0;
   const input = Readable.from(
     (function* () {
@@ -101,7 +101,7 @@ test('covers the expected behavior', async () => {
 });
 
 for (const eol of ['\n', '\r\n']) {
-  test(`covers the expected behavior`, async () => {
+  test(`locates multiline records and the following invalid row (${JSON.stringify(eol)})`, async () => {
     const multi = data.replace(
       'Sample',
       `"Sample,${eol}${eol}""continued row"""`,
@@ -131,7 +131,7 @@ for (const eol of ['\n', '\r\n']) {
   });
 }
 
-test('covers the expected behavior', async () => {
+test('returns safe errors for malformed UTF-8 and unterminated quotes', async () => {
   const invalid = Buffer.concat([
     Buffer.from(header + '\n' + data + '\n'),
     Buffer.of(0xc4, 0x20),
@@ -152,7 +152,7 @@ test('covers the expected behavior', async () => {
   );
 });
 
-test('covers the expected behavior', async () => {
+test('enforces the 16,384-byte limit for fields and delimiters', async () => {
   const rows = await readAll(csv(header + '\n' + ','.repeat(16_384)));
   assert.equal(rows.length, 1);
   assert.equal(rows[0].kind, 'invalid');
@@ -191,7 +191,7 @@ test(
   },
 );
 
-test('covers the expected behavior', async () => {
+test('returns to the same line using byte offsets after a BOM and multiline CRLF record', async () => {
   const prefix = Buffer.from(`\uFEFF${header}\r\n`);
   const first = Buffer.from(data.replace('Sample', '"First\r\nRow"') + '\r\n');
   const rest = Buffer.from(data + '\n' + data);

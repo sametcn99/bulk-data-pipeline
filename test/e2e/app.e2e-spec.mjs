@@ -91,7 +91,7 @@ function attachCsv(testRequest, content = csvHeader, filename = 'sample.csv') {
   return testRequest.attach('file', Buffer.from(content), filename);
 }
 
-test('covers the expected behavior', async () => {
+test('applies the same Basic Auth check to REST and static file routes', async () => {
   await http.get('/api/imports').expect(401);
   await http
     .get('/api/imports/735f4805-5dbf-491d-ac3f-155ced5d86ab')
@@ -115,7 +115,7 @@ test('covers the expected behavior', async () => {
   }
 });
 
-test('covers the expected behavior', async () => {
+test('serves compiled React routes and protected static files from NestJS', async () => {
   const home = await http
     .get('/')
     .set('Authorization', authorization)
@@ -128,7 +128,7 @@ test('covers the expected behavior', async () => {
     .expect(200)
     .expect('Content-Type', /^text\/html/);
   expect(detail.text).toBe(home.text);
-  expect(home.text).toContain('<html lang="tr">');
+  expect(home.text).toContain('<html lang="en">');
   const script = home.text.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   const stylesheet = home.text.match(/href="(\/assets\/[^"]+\.css)"/)?.[1];
   expect(script).toBeDefined();
@@ -150,7 +150,7 @@ test('covers the expected behavior', async () => {
   await http.get('/api/health').expect(200, { status: 'ok' });
 });
 
-test('covers the expected behavior', async () => {
+test('serves the OpenAPI document through Scalar after authentication', async () => {
   await http.get('/api/docs').expect(401);
   const { text } = await http
     .get('/api/docs')
@@ -260,7 +260,7 @@ test('covers the expected behavior', async () => {
   );
 });
 
-test('covers the expected behavior', async () => {
+test('returns the same 401 response for invalid credentials and malformed authorization headers', async () => {
   for (const invalid of [
     'Basic ' + Buffer.from('sample:wrong').toString('base64'),
     'Bearer ' + credentialToken,
@@ -283,7 +283,7 @@ test('covers the expected behavior', async () => {
     .expect('Content-Type', /^text\/html/);
 });
 
-test('covers the expected behavior', async () => {
+test('allows unauthenticated GET and HEAD requests to the health check', async () => {
   await http
     .get('/api/health')
     .set('Authorization', 'Basic invalid')
@@ -292,7 +292,7 @@ test('covers the expected behavior', async () => {
   await http.post('/api/health').expect(401);
 });
 
-test('covers the expected behavior', async () => {
+test('accepts local API, Vite, and configured origins for uploads', async () => {
   for (const origin of [
     'http://localhost:4000',
     'http://127.0.0.1:4000',
@@ -306,7 +306,7 @@ test('covers the expected behavior', async () => {
   await attachCsv(authorizedUpload()).expect(202);
 });
 
-test('covers the expected behavior', async () => {
+test('rejects unauthorized uploads and untrusted browser origins', async () => {
   await http
     .post('/api/imports')
     .set('Origin', 'http://localhost:5173')
@@ -331,7 +331,7 @@ test('covers the expected behavior', async () => {
   }
 });
 
-test('covers the expected behavior', async () => {
+test('stores a valid file at the exact size limit using a UUID', async () => {
   const content =
     csvHeader + 'x'.repeat(maxBytes - Buffer.byteLength(csvHeader));
   const { body } = await attachCsv(
@@ -357,7 +357,7 @@ test('covers the expected behavior', async () => {
   expect(await readFile(join(directory, key), 'utf8')).toBe(content);
 });
 
-test('covers the expected behavior', async () => {
+test('cleans up invalid multipart requests and extra form fields', async () => {
   const malformed = authorizedUpload()
     .set('Content-Type', 'multipart/form-data; boundary=broken')
     .send(
@@ -378,7 +378,7 @@ test('covers the expected behavior', async () => {
   expect(transaction).not.toHaveBeenCalled();
 });
 
-test('covers the expected behavior', async () => {
+test('returns 413 for oversized files and 422 for invalid headers', async () => {
   const oversized = await attachCsv(
     authorizedUpload(),
     csvHeader + 'x'.repeat(maxBytes + 1 - Buffer.byteLength(csvHeader)),
@@ -396,7 +396,7 @@ test('covers the expected behavior', async () => {
   expect(transaction).not.toHaveBeenCalled();
 });
 
-test('covers the expected behavior', async () => {
+test('rejects empty files and invalid CSV names without creating an import', async () => {
   const empty = await attachCsv(authorizedUpload(), '').expect(422);
   expect(empty.body.errorCode).toBe('CSV_EMPTY_FILE');
 
@@ -422,7 +422,7 @@ test('covers the expected behavior', async () => {
   expect(transaction).not.toHaveBeenCalled();
 });
 
-test('covers the expected behavior', async () => {
+test('removes a partial file when the connection is interrupted', async () => {
   const uploading = sendHttp(`${await app.getUrl()}/api/imports`, {
     method: 'POST',
     headers: {
@@ -447,7 +447,7 @@ test('covers the expected behavior', async () => {
   expect(transaction).not.toHaveBeenCalled();
 });
 
-test('covers the expected behavior', async () => {
+test('removes files after rejected inserts and preserves them when commit status is unknown', async () => {
   insert.mockRejectedValueOnce(new Error('record rejected'));
   const rejected = await attachCsv(authorizedUpload()).expect(500);
   expect(rejected.body.errorCode).toBe('IMPORT_REGISTRATION_FAILED');
@@ -464,7 +464,7 @@ test('covers the expected behavior', async () => {
   expect(await readFile(join(directory, storageKey), 'utf8')).toBe(csvHeader);
 });
 
-test('covers the expected behavior', async () => {
+test('returns 413 when the upload exceeds the size limit before completion', async () => {
   const { promise, resolve, reject } = Promise.withResolvers();
   const uploading = sendHttp(`${await app.getUrl()}/api/imports`, {
     method: 'POST',
@@ -495,7 +495,7 @@ test('covers the expected behavior', async () => {
   }
 });
 
-test('covers the expected behavior', async () => {
+test('returns 400 for invalid history queries and UUIDs', async () => {
   for (const query of [
     'limit=0',
     'limit=101',
@@ -519,7 +519,7 @@ test('covers the expected behavior', async () => {
   expect(body.errorCode).toBe('INVALID_IMPORT_ID');
 });
 
-test('covers the expected behavior', async () => {
+test('returns 400 for invalid cursors, limits, and UUIDs in row-error queries', async () => {
   const path = '/api/imports/735f4805-5dbf-491d-ac3f-155ced5d86ab/errors';
   for (const query of [
     'cursor=',

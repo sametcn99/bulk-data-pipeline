@@ -6,7 +6,7 @@ afterEach(() => {
   useImportsStore.setState(useImportsStore.getInitialState(), true);
 });
 
-test('covers the expected behavior', () => {
+test('updates the same UUID while preserving other summaries and the previous state', () => {
   const pending: ImportSummary = {
     id: '735f4805-5dbf-491d-ac3f-155ced5d86ab',
     fileName: 'sample.csv',
