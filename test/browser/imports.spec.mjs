@@ -218,6 +218,6 @@ test('shows how many customer records were saved before an import failed', async
   await expect(
     page.getByText('Saved to the database before the import stopped'),
   ).toHaveText(
-    '1,000 customer records saved before the import stopped were preserved.',
+    '1,000 customer records were saved before the import stopped and were preserved.',
   );
 });

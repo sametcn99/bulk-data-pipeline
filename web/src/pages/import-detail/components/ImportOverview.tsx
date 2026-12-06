@@ -149,11 +149,10 @@ export function ImportOverview({ summary }: { summary: ImportSummary }) {
               </Callout.Text>
               {summary.successfulRecords > 0 && (
                 <Callout.Text>
-                  Saved to the database before the import stopped:{' '}
                   <Text weight="bold">
                     {numbers.format(summary.successfulRecords)} customer records
                   </Text>{' '}
-                  korundu.
+                  were saved before the import stopped and were preserved.
                 </Callout.Text>
               )}
             </Flex>
